@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 Rocket Scoreboard</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#0f172a;
+    color:white;
+    text-align:center;
+}
+.container{
+    width:95%;
+    max-width:700px;
+    margin:auto;
+    padding:20px;
+}
+h1{
+    color:#00e5ff;
+}
+input,button{
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+}
+input{
+    width:80%;
+}
+button{
+    cursor:pointer;
+}
+.add{
+    background:#16a34a;
+    color:white;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    background:white;
+    color:black;
+}
+th{
+    background:#2563eb;
+    color:white;
+}
+th,td{
+    padding:10px;
+    border:1px solid #ddd;
+}
+.delete{
+    background:red;
+    color:white;
+    padding:6px 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚀 Rocket Scoreboard 🏆</h1>
+
+<input id="name" placeholder="👤 Enter Name"><br>
+
+<input id="score" type="number" placeholder="🎯 Enter Score"><br>
+
+<button class="add" onclick="addScore()">🚀 Add / Update Score</button>
+
+<table>
+
+<thead>
+<tr>
+<th>🏅 Rank</th>
+<th>👤 Name</th>
+<th>🚀 Score</th>
+<th>🗑️ Delete</th>
+</tr>
+</thead>
+
+<tbody id="rows"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let players=JSON.parse(localStorage.getItem("players")||"[]");
+
+function save(){
+localStorage.setItem("players",JSON.stringify(players));
+}
+
+function render(){
+
+players.sort((a,b)=>b.score-a.score);
+
+let html="";
+
+players.forEach((p,index)=>{
+
+let medal="🏅";
+
+if(index==0) medal="🥇";
+else if(index==1) medal="🥈";
+else if(index==2) medal="🥉";
+
+html+=`
+<tr>
+<td>${medal}</td>
+<td>🚀 ${p.name}</td>
+<td>🔥 ${p.score}</td>
+<td>
+<button class="delete" onclick="removePlayer(${index})">
+🗑️
+</button>
+</td>
+</tr>
+`;
+
+});
+
+document.getElementById("rows").innerHTML=html;
+
+save();
+
+}
+
+function addScore(){
+
+let name=document.getElementById("name").value.trim();
+
+let score=parseInt(document.getElementById("score").value);
+
+if(name==""||isNaN(score)) return;
+
+let found=players.find(x=>x.name.toLowerCase()==name.toLowerCase());
+
+if(found){
+found.score=score;
+}else{
+players.push({
+name:name,
+score:score
+});
+}
+
+document.getElementById("name").value="";
+document.getElementById("score").value="";
+
+render();
+
+}
+
+function removePlayer(i){
+
+if(confirm("Delete Player?")){
+players.splice(i,1);
+render();
+}
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
